@@ -1,8 +1,9 @@
 /**
  * https://github.com/atmulyana/react-input-validator
  */
-//hello comment
+import type {ReadOnlyRule} from './helpers';
 export type {IRule, Nullable} from './Rule';
+export type {ReadOnlyRule};
 export {default as ValidationRule} from './ValidationRule';
 export {default as ValidationRuleAsync} from './ValidationRuleAsync';
 export {BooleanValue, boolean} from './boolean';

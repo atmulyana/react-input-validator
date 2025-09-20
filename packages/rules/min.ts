@@ -2,13 +2,14 @@
  * https://github.com/atmulyana/react-input-validator
  */
 import type {ComparableType, IRule} from './Rule';
+import {createReadOnlyRuleObj, type ReadOnlyRule} from './helpers';
 import messages from './messages';
 import ValidationRule from './ValidationRule';
 
 export class Min extends ValidationRule<ComparableType> {
-    constructor(min: ComparableType | (() => ComparableType)) {
+    constructor(min: ComparableType | ((this: ReadOnlyRule) => ComparableType)) {
         super();
-        this.min = min;
+        this.min = typeof(min) == 'function' ? min.bind(createReadOnlyRuleObj(this)) : min;
         this.setPriority(2);
     }
 
@@ -36,4 +37,4 @@ export class Min extends ValidationRule<ComparableType> {
         return this;
     }
 }
-export const min = (minVal: ComparableType | (() => ComparableType)): Min => new Min(minVal);
+export const min = (minVal: ComparableType | ((this: ReadOnlyRule) => ComparableType)): Min => new Min(minVal);

@@ -45,3 +45,41 @@ test('validation: Date min againts different type value', () => {
     expect(val.setValue(6).validate().isValid).toBe(false);
     expect(val.setValue('6').validate().isValid).toBe(false);
 });
+
+test('validation: min param as a function (dynamic min value) which accesses the property of rule-bound object', () => {
+    let val = min(function() {
+        return this.inputValues.minVal;
+    });
+    val.inputValues = {
+        minVal: 5,
+    };
+    expect(val.setValue(4).validate().isValid).toBe(false);
+    expect(val.errorMessage).toBe('minimum 5');
+    expect(val.setValue(5).validate().isValid).toBe(true);
+    expect(val.setValue(6).validate().isValid).toBe(true);
+
+    val = min(function() {
+        return this.errorMessage ? 5 : 0;
+    });
+    expect(() => val.setValue(5).validate().isValid).toThrow();
+    
+    val = min(function() {
+        if (this.value < 5) this.value = 5;
+        return 5;
+    });
+    expect(() => val.setValue(4).validate().isValid).toThrow();
+    expect(() => val.setValue(5).validate().isValid).not.toThrow();
+});
+
+test('validation: min param as a function (dynamic min value) which accesses the [recursive] method of rule-bound object', () => {
+    let val = min(function() {
+        this.validate();
+        return this.isValid ? 5 : 0;
+    });
+    expect(() => val.setValue(5).validate().isValid).toThrow();
+
+    val = min(function() {
+        return this.min();
+    });
+    expect(() => val.setValue(5).validate().isValid).toThrow();
+});

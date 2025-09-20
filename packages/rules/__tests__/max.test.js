@@ -45,3 +45,41 @@ test('validation: Date max againts different type value', () => {
     expect(val.setValue(4).validate().isValid).toBe(false);
     expect(val.setValue('4').validate().isValid).toBe(false);
 });
+
+test('validation: max param as a function (dynamic max value) which accesses the property of rule-bound object', () => {
+    let val = max(function() {
+        return this.inputValues.maxVal;
+    });
+    val.inputValues = {
+        maxVal: 5,
+    };
+    expect(val.setValue(4).validate().isValid).toBe(true);
+    expect(val.setValue(5).validate().isValid).toBe(true);
+    expect(val.setValue(6).validate().isValid).toBe(false);
+    expect(val.errorMessage).toBe('maximum 5');
+
+    val = max(function() {
+        return this.errorMessage ? 5 : 0;
+    });
+    expect(() => val.setValue(5).validate().isValid).toThrow();
+
+    val = max(function() {
+        if (this.value > 5) this.value = 5;
+        return 5;
+    });
+    expect(() => val.setValue(5).validate().isValid).not.toThrow();
+    expect(() => val.setValue(6).validate().isValid).toThrow();
+});
+
+test('validation: max param as a function (dynamic max value) which accesses the [recursive] method of rule-bound object', () => {
+    let val = max(function() {
+        this.validate();
+        return this.isValid ? 5 : 0;
+    });
+    expect(() => val.setValue(5).validate().isValid).toThrow();
+
+    val = max(function() {
+        return this.max();
+    });
+    expect(() => val.setValue(5).validate().isValid).toThrow();
+});

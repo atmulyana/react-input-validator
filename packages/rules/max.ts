@@ -2,13 +2,14 @@
  * https://github.com/atmulyana/react-input-validator
  */
 import type {ComparableType, IRule} from './Rule';
+import {createReadOnlyRuleObj, type ReadOnlyRule} from './helpers';
 import messages from './messages';
 import ValidationRule from './ValidationRule';
 
 export class Max extends ValidationRule<ComparableType> {
-    constructor(max: ComparableType | (() => ComparableType)) {
+    constructor(max: ComparableType | ((this: ReadOnlyRule) => ComparableType)) {
         super();
-        this.max = max;
+        this.max = typeof(max) == 'function' ? max.bind(createReadOnlyRuleObj(this)) : max;
         this.setPriority(2);
     }
 
@@ -36,4 +37,4 @@ export class Max extends ValidationRule<ComparableType> {
         return this;
     }
 }
-export const max = (maxVal: ComparableType | (() => ComparableType)): Max => new Max(maxVal);
+export const max = (maxVal: ComparableType | ((this: ReadOnlyRule) => ComparableType)): Max => new Max(maxVal);
