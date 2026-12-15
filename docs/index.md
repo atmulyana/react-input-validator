@@ -518,8 +518,8 @@ The list of input validation option properties:
 - `lang` <a name="withvalidation-lang"></a>  
   **Type:** `function(string): string`  
   It's the same as [`lang`](#validationcontext-lang) prop of `ValidationContext`. It's only
-  used if the input is placed not inside `ValidationContext`. So, it won't override what is
-  specified for `ValidationContext`. 
+  used if the input is placed not inside `ValidationContext` or the prop is not defined. So,
+  it won't override what is specified for `ValidationContext`. 
 
 - `setStatusStyle` <a name="withvalidation-setstatusstyle"></a>  
   **Type:** `function(props, style, context): React.ReactNode`  
