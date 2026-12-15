@@ -1,6 +1,6 @@
 {
     "name": "@react-input-validator/core",
-    "version": "2.0.1",
+    "version": "2.0.2",
     "description": "The core library for doing validation to the form inputs in react app. It's used by `@react-input-validator/native` which does the validation in React Native app. Also, used by `@react-input-validator/web` which does the validation in React web app.",
     "author": "AT Mulyana <atmulyana@yahoo.com>",
     "license": "MIT",

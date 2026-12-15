@@ -27,11 +27,11 @@ export interface InputRef extends Ref {
     setErrorMessage(message: string): void,
 }
 
-interface ComponentClass<Instace, Props = {}, State = any> extends React.ComponentClass<Props, State> {
+interface ComponentClass<Instance, Props = {}, State = any> extends React.ComponentClass<Props, State> {
     new(
         props: Props,
         context?: any,
-    ): Instace;
+    ): Instance;
 }
 
 export type AbstractComponent<Props, Instance> = 

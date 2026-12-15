@@ -2,9 +2,8 @@
  * https://github.com/atmulyana/react-input-validator
  */
 import React from 'react';
-import {noChange, noop} from 'javascript-common';
+import {noop} from 'javascript-common';
 import {setRef} from 'reactjs-common';
-import Rule from "@react-input-validator/rules/Rule";
 import type {
     AbstractComponent,
     ConfigProps,
@@ -53,7 +52,6 @@ export function contextFactory<StyleProps>(
             errorTextStyle: null,
             focusOnInvalid: false,
             inputErrorStyle: null,
-            lang: noChange,
             get nextIndex() {
                 return validations.lastIndex++;
             },
@@ -162,12 +160,12 @@ export function contextFactory<StyleProps>(
         </Context.Provider>;
 
     }
+
     const defaultProps: ContextDefaultProps<T> = {
         asyncFailMessage: AsyncFailMessage.Default,
         auto: false,
         focusOnInvalid: false,
         ...defaultValues,
-        lang: Rule.defaultLang,
     };
 
     const defaultValue: ContextValue<T> = Object.freeze({
@@ -178,7 +176,6 @@ export function contextFactory<StyleProps>(
         errorTextStyle: Object.freeze(defaultProps.errorTextStyle),
         focusOnInvalid: false,
         inputErrorStyle: Object.freeze(defaultProps.inputErrorStyle),
-        lang: noChange,
         nextIndex: -1,
         addRef: noop,
         removeRef: noop,

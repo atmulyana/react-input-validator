@@ -20,7 +20,7 @@ export interface ContextDefaultProps<StyleProps> {
     errorTextStyle: StyleProps,
     focusOnInvalid: boolean,
     inputErrorStyle: StyleProps,
-    lang: LangFunction,
+    lang?: LangFunction,
 };
 
 export interface ContextProps<StyleProps> extends ContextDefaultProps<StyleProps> {

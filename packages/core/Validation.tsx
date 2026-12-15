@@ -59,7 +59,6 @@ export function validationFactory<
         let asyncFailMessage: Opt['asyncFailMessage'] = option.asyncFailMessage,
             errorTextStyle: Opt['errorTextStyle'] = option.errorTextStyle,
             inputErrorStyle: Opt['inputErrorStyle'] = option.inputErrorStyle,
-            lang: LangFunction | undefined = option.lang,
             setStatusStyle: Opt['setStatusStyle'] = option.setStatusStyle ?? ((props, style, context) => {
                 if (style) {
                     const newStyle = [context.normalStyle, ...style];
@@ -150,7 +149,7 @@ export function validationFactory<
                     value,
                     option.rules,
                     param,
-                    _ctx.lang ?? lang
+                    _ctx.lang ?? option.lang
                 );
                 this.resultValue = param.resultValue;
 
@@ -170,7 +169,7 @@ export function validationFactory<
                         value,
                         option.rules,
                         param,
-                        _ctx.lang ?? lang,
+                        _ctx.lang ?? option.lang,
                     );
                     this.resultValue = param.resultValue;
                     if (typeof error == "string") {
@@ -364,12 +363,9 @@ export function validationFactory<
         return null;
     }
     class Validation extends React.Component<ValidationProps<StyleProp, CompositeStyleProp>> implements InputRef {
-        #component: AbstractComponent<EmptyComponentProps, InputRef>;
-        #compRef: React.RefObject<InputRef | null> = React.createRef<InputRef>();
-
         constructor(props: ValidationProps<StyleProp, CompositeStyleProp>) {
             super(props);
-            this.#component = withValidation(EmptyComponent, {
+            const __component: AbstractComponent<EmptyComponentProps, InputRef> = withValidation(EmptyComponent, {
                 auto: props.auto,
                 Container: props.Container,
                 ErrorText: props.ErrorText,
@@ -383,51 +379,72 @@ export function validationFactory<
                 name: props.name,
                 rules: props.rules,
             });
+            const __compRef: React.RefObject<InputRef | null> = React.createRef<InputRef>();
+
+            Object.defineProperty(this, 'isValid', {
+                get(): boolean {
+                    return __compRef.current?.isValid ?? true;
+                },
+            });
+
+            Object.assign(this, {
+                clearValidation() {
+                    __compRef.current?.clearValidation();
+                },
+                    
+                validate(): boolean {
+                    return __compRef.current?.validate() ?? true;
+                },
+
+                async validateAsync(): Promise<boolean> {
+                    const compRef = __compRef.current;
+                    if (compRef) {
+                        return await compRef.validateAsync();
+                    }
+                    return true;
+                },
+
+                getErrorMessage(): string {
+                    return __compRef.current?.getErrorMessage() ?? emptyString;
+                },
+
+                getValue() {
+                    return __compRef.current?.getValue()
+                },
+
+                setErrorMessage(message: string) {
+                    __compRef.current?.setErrorMessage(message);
+                },
+
+                render(): React.ReactElement<AbstractComponent<EmptyComponentProps, InputRef>> {
+                    const Component = __component;
+                    const {style, value} = props;
+                    return <Component ref={__compRef} style={style} value={value} />;
+                },
+            });
         }
 
         get index(): number {return -1}
-
-        get isValid(): boolean {
-            return this.#compRef.current?.isValid ?? true;
-        }
-        
+        get isValid() { return true; }
         clearValidation() {
-            this.#compRef.current?.clearValidation();
         }
-            
-        validate(): boolean {
-            return this.#compRef.current?.validate() ?? true;
-        }
-
-        async validateAsync(): Promise<boolean> {
-            const compRef = this.#compRef.current;
-            if (compRef) {
-                return await compRef.validateAsync();
-            }
+        validate() {
             return true;
         }
-
+        async validateAsync() {
+            return true;
+        }
         getErrorMessage(): string {
-            return this.#compRef.current?.getErrorMessage() ?? emptyString;
+            return emptyString;
         }
-
         getValue() {
-            return this.#compRef.current?.getValue()
         }
-
-        setErrorMessage(message: string) {
-            this.#compRef.current?.setErrorMessage(message);
+        setErrorMessage(_: string) {
         }
 
         shouldComponentUpdate(nextProps: ValidationProps<StyleProp, CompositeStyleProp>): boolean {
             //The other properties are write-once (only set when this component is initialized)
             return this.props.value !== nextProps.value || this.props.style !== nextProps.style;
-        }
-
-        render(): React.ReactElement<AbstractComponent<EmptyComponentProps, InputRef>> {
-            const Component = this.#component;
-            const {style, value} = this.props;
-            return <Component ref={this.#compRef} style={style} value={value} />;
         }
     }
 
